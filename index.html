@@ -3,245 +3,261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adobe ACP Photoshop 2025–2026 — Bridging Slides & Compass Exam Simulator</title>
+  <title>Visual Design Using Adobe Photoshop (ACP 2025–2026) — Courseware &amp; Compass Simulator</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- TOP NAVIGATION (Hidden in strict fullscreen exam if desired, always accessible in Hub/Slides/Report) -->
-  <header id="app-topbar" class="topbar">
-    <div class="topbar-left" id="brand-home" title="Kembali ke Beranda">
-      <div class="ps-badge">Ps</div>
-      <div class="brand-text">
-        <div class="brand-title">Adobe ACP Photoshop 2025–2026</div>
-        <div class="brand-sub">Bridging Slide Studio &amp; Certiport Compass Exam Simulator</div>
+  <!-- ==================== LMS INSTITUTIONAL HEADER (Open edX Style) ==================== -->
+  <header id="lms-header" class="lms-header">
+    <div class="lms-header-inner">
+      <div class="lms-brand" id="lms-home-trigger" role="button" tabindex="0">
+        <span class="lms-logo-mark">ACP</span>
+        <div class="lms-course-meta">
+          <span class="lms-org">Adobe Certified Professional · DKV Courseware</span>
+          <span class="lms-course-name">Visual Design Using Adobe Photoshop (2025–2026)</span>
+        </div>
+      </div>
+      <div class="lms-header-right">
+        <button class="edx-btn edx-btn-outline edx-btn-sm" id="btn-header-resume">Lanjutkan Belajar</button>
+        <button class="edx-btn edx-btn-primary edx-btn-sm" id="btn-header-compass">Buka Compass Exam</button>
       </div>
     </div>
-    <nav class="topbar-nav">
-      <button class="nav-btn active" data-nav="hub">Beranda</button>
-      <button class="nav-btn" data-nav="slides">Slide Bridging</button>
-      <button class="nav-btn" data-nav="compass-quick">Simulasi Compass (50m)</button>
+    <nav class="lms-tabs" id="lms-tabs" aria-label="Navigasi Kursus">
+      <div class="lms-tabs-inner">
+        <button class="lms-tab active" data-tab="outline">Course</button>
+        <button class="lms-tab" data-tab="progress">Progress</button>
+        <button class="lms-tab" data-tab="compass-lobby">Compass Exam</button>
+        <button class="lms-tab" data-tab="reference">Wording &amp; Shortcuts</button>
+      </div>
     </nav>
   </header>
 
-  <!-- ==================== VIEW 1: STUDIO HUB ==================== -->
-  <main id="view-hub" class="view active">
-    <section class="hero">
-      <div class="hero-content">
-        <div class="hero-pill">GMetrix &amp; Certiport ACP Aligned · 6 Domain · 40 Section · 376 Soal Terverifikasi</div>
-        <h1>Jembatan Materi &amp; Simulasi Ujian Real <span class="accent">Adobe Photoshop ACP</span></h1>
-        <p class="hero-desc">
-          Pahami <strong>Objective &amp; Wording Decoder</strong> lewat <em>Slide Bridging</em> per Domain terlebih dahulu, lalu uji kesiapan Anda di antarmuka simulasi bergaya <strong>Certiport Compass Browser</strong> lengkap dengan timer 50 menit, skala skor 0–1000, dan tautan balik ke slide setiap kali keliru.
-        </p>
-        <div class="hero-actions">
-          <button class="btn btn-primary btn-lg" id="btn-start-full-exam">
-            <span>▶</span> Mulai Simulasi Compass (50 Menit · 35 Soal)
-          </button>
-          <button class="btn btn-outline btn-lg" id="btn-open-slides-d1">
-            <span>📑</span> Buka Slide Bridging Domain 1–6
-          </button>
-        </div>
-      </div>
-      <div class="hero-stats" id="hub-stats">
-        <!-- Populated dynamically from localStorage -->
-      </div>
-    </section>
-
-    <!-- QUICK EXAM MODES -->
-    <section class="section-block">
-      <div class="section-head">
-        <h2>Mode Simulasi Cepat</h2>
-        <span class="muted">Pilih format latihan sesuai kebutuhan persiapan ujian atau kelas DKV</span>
-      </div>
-      <div class="mode-grid">
-        <div class="mode-card mode-compass">
-          <div class="mode-badge">CERTIPORT REALISTIC</div>
-          <h3>Full Mock Exam — Compass Mode</h3>
-          <p>35 soal acak proporsional (D1–D6), timer ketat <strong>50 menit</strong>, tanpa hint saat ujian, passing score <strong>700/1000</strong> + Certiport Score Report per Domain.</p>
-          <div class="mode-foot">
-            <span class="meta-chip">⏱ 50 Menit</span>
-            <span class="meta-chip">🎯 Pass ≥ 700</span>
-            <button class="btn btn-primary btn-sm" id="card-full-exam">Mulai Exam</button>
+  <!-- ==================== TAB 1: COURSE OUTLINE (Open edX Home) ==================== -->
+  <main id="view-outline" class="view active">
+    <div class="edx-container edx-two-col">
+      <div class="edx-main-col">
+        <!-- Resume Course Strip -->
+        <div class="resume-banner" id="resume-banner">
+          <div>
+            <div class="eyebrow">Lanjutkan dari terakhir</div>
+            <div class="resume-title" id="resume-label">Module 1 · Peta Objective &amp; Konsep Inti</div>
           </div>
+          <button class="edx-btn edx-btn-brand" id="btn-resume-go">Resume Course</button>
         </div>
 
-        <div class="mode-card mode-theory">
-          <div class="mode-badge">SELECTED RESPONSE</div>
-          <h3>Drill Teori, Matching &amp; FITB</h3>
-          <p>30 soal acak khusus tipe <strong>Pilihan Ganda, True/False, Matching, &amp; Fill in the Blank</strong> (dari 217 bank soal teori) dalam <em>Training Mode</em> dengan cek instan &amp; Bridging Hint.</p>
-          <div class="mode-foot">
-            <span class="meta-chip">🧠 217 Bank Soal</span>
-            <span class="meta-chip">💡 Instant Check</span>
-            <button class="btn btn-secondary btn-sm" id="card-theory-drill">Mulai Drill</button>
+        <!-- Outline Controls -->
+        <div class="outline-toolbar">
+          <div>
+            <h1 class="page-h1">Course Outline</h1>
+            <p class="page-sub">6 Domain Resmi · 30 Unit Bridging Materi · 40 Section Latihan &amp; Lab GMetrix (376 soal)</p>
           </div>
+          <button class="edx-btn edx-btn-outline edx-btn-sm" id="btn-toggle-all">Expand All</button>
         </div>
 
-        <div class="mode-card mode-lab">
-          <div class="mode-badge">LIVE-IN-THE-APP TASKS</div>
-          <h3>Simulasi Tugas Praktik Photoshop</h3>
-          <p>20 tugas praktik acak (dari <strong>159 lab resmi GMetrix</strong>) lengkap dengan tampilan Compass Split-Screen &amp; panduan langkah bertahap (*Step-by-Step Reveal*).</p>
-          <div class="mode-foot">
-            <span class="meta-chip">🛠 159 Tugas Lab</span>
-            <span class="meta-chip">📋 Step Reveal</span>
-            <button class="btn btn-secondary btn-sm" id="card-lab-drill">Mulai Praktik</button>
+        <!-- Accordion Modules -->
+        <div class="module-accordion" id="module-accordion"></div>
+      </div>
+
+      <!-- Right Sidebar (edX Course Tools) -->
+      <aside class="edx-side-col">
+        <div class="side-panel">
+          <h2 class="side-title">Course Progress</h2>
+          <div class="progress-meter-wrap">
+            <div class="progress-label-row">
+              <span id="side-pct-text">0% selesai</span>
+              <span class="muted" id="side-units-text">0 / 70 unit</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="side-progress-fill" style="width:0%"></div></div>
           </div>
+          <dl class="side-kv">
+            <div><dt>Skor Mock Terbaik</dt><dd id="side-best-score">—</dd></div>
+            <div><dt>Passing Score ACP</dt><dd>700 / 1000</dd></div>
+            <div><dt>Soal Terverifikasi</dt><dd>376 item</dd></div>
+          </dl>
         </div>
-      </div>
-    </section>
 
-    <!-- 6 DOMAINS GRID -->
-    <section class="section-block">
-      <div class="section-head">
-        <h2>6 Domain Resmi Adobe ACP Photoshop 2025–2026</h2>
-        <span class="muted">Alur disarankan: <strong>Slide Bridging</strong> → <strong>Latihan per Section</strong> → <strong>Mini-Exam Compass</strong></span>
-      </div>
-      <div class="domain-grid" id="domain-grid">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
+        <div class="side-panel">
+          <h2 class="side-title">Simulasi Certiport Compass</h2>
+          <p class="side-desc">Uji kesiapan dalam antarmuka ujian penuh berbatas waktu 50 menit (tanpa hint) seperti ujian sertifikasi asli.</p>
+          <button class="edx-btn edx-btn-primary edx-btn-block" id="side-start-mock">Mulai Full Mock Exam (50m)</button>
+          <button class="edx-btn edx-btn-outline edx-btn-block" id="side-start-theory" style="margin-top:8px">Latihan Teori &amp; Matching (30 soal)</button>
+          <button class="edx-btn edx-btn-outline edx-btn-block" id="side-start-lab" style="margin-top:8px">Latihan Lab Praktik (20 tugas)</button>
+        </div>
+
+        <div class="side-panel">
+          <h2 class="side-title">Alur Belajar Disarankan</h2>
+          <ol class="side-steps">
+            <li>Baca <strong>Bridging Unit</strong> tiap Module (Objective, Konsep, UI &amp; Wording Decoder).</li>
+            <li>Kerjakan <strong>Pre-Assessment &amp; Lesson Labs</strong> langsung di dalam Courseware.</li>
+            <li>Tutup Module dengan <strong>Post-Assessment</strong>, lalu ambil <strong>Compass Mock Exam</strong>.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
   </main>
 
-  <!-- ==================== VIEW 2: BRIDGING SLIDE STUDIO ==================== -->
-  <section id="view-slides" class="view">
-    <div class="slides-shell">
-      <div class="slides-toolbar">
-        <div class="domain-tabs" id="slide-domain-tabs"></div>
-        <div class="slides-tools-right">
-          <button class="btn btn-outline btn-sm" id="btn-print-slides" title="Cetak atau Simpan PDF seluruh slide domain ini">🖨 Cetak / PDF</button>
-          <button class="btn btn-outline btn-sm" id="btn-fullscreen-slides" title="Mode Presentasi Layar Penuh (F)">⛶ Fullscreen</button>
-          <button class="btn btn-primary btn-sm" id="btn-slide-launch-exam">▶ Simulasi Domain Ini</button>
+  <!-- ==================== VIEW 2: OPEN EDX COURSEWARE UNIT PLAYER ==================== -->
+  <section id="view-courseware" class="view">
+    <div class="cw-layout" id="cw-layout">
+      <!-- Left Collapsible Syllabus Sidebar -->
+      <aside class="cw-sidebar" id="cw-sidebar">
+        <div class="cw-sidebar-head">
+          <button class="edx-link-btn" id="cw-back-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Course Outline
+          </button>
+          <button class="icon-btn" id="cw-collapse-sidebar" title="Sembunyikan Sidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
         </div>
-      </div>
+        <div class="cw-tree" id="cw-tree"></div>
+      </aside>
 
-      <div class="slide-stage-wrap">
-        <button class="slide-arrow left" id="slide-prev" aria-label="Slide Sebelumnya">‹</button>
-        <div class="slide-stage" id="slide-stage">
-          <!-- Rendered active slide -->
+      <!-- Main Unit Workspace -->
+      <div class="cw-main">
+        <!-- Open edX Breadcrumb + Sequence Ribbon -->
+        <div class="cw-topbar">
+          <div class="cw-topbar-left">
+            <button class="icon-btn hidden" id="cw-expand-sidebar" title="Tampilkan Sidebar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="cw-breadcrumb" id="cw-breadcrumb">Module 1 / Bridging / Objectives</div>
+          </div>
+          <div class="cw-topbar-actions">
+            <button class="edx-btn edx-btn-outline edx-btn-sm hidden" id="cw-btn-present" title="Tampilkan sebagai Slide Presentasi Kelas (F)">Slide View</button>
+            <button class="edx-btn edx-btn-outline edx-btn-sm hidden" id="cw-btn-print" title="Cetak / Simpan PDF Bridging Module ini">Print / PDF</button>
+            <button class="edx-btn edx-btn-outline edx-btn-sm" id="cw-btn-prev">Previous</button>
+            <button class="edx-btn edx-btn-primary edx-btn-sm" id="cw-btn-next">Next</button>
+          </div>
         </div>
-        <button class="slide-arrow right" id="slide-next" aria-label="Slide Berikutnya">›</button>
-      </div>
 
-      <div class="slide-footer-bar">
-        <div class="slide-pills" id="slide-pills"></div>
-        <div class="slide-counter" id="slide-counter">Slide 1 / 6</div>
+        <!-- Horizontal Unit Sequence Strip (Signature Open edX Ribbon) -->
+        <div class="cw-ribbon" id="cw-ribbon"></div>
+
+        <!-- Unit Content Area -->
+        <div class="cw-body-scroll" id="cw-body-scroll">
+          <article class="cw-article" id="cw-article"></article>
+          <div class="cw-bottom-nav">
+            <button class="edx-btn edx-btn-outline" id="cw-bottom-prev">Previous Unit</button>
+            <button class="edx-btn edx-btn-brand" id="cw-mark-complete">Tandai Unit Selesai</button>
+            <button class="edx-btn edx-btn-primary" id="cw-bottom-next">Next Unit</button>
+          </div>
+        </div>
       </div>
     </div>
-    <!-- Hidden print container for printing all 6 slides of current domain cleanly -->
-    <div id="print-slides-container" class="print-only"></div>
+    <div id="print-container" class="print-only"></div>
   </section>
 
-  <!-- ==================== VIEW 3: CERTIPORT COMPASS EXAM BROWSER ==================== -->
-  <section id="view-exam" class="view compass-view">
-    <!-- TOP COMPASS CHROME -->
-    <div class="compass-topbar">
-      <div class="compass-title-group">
-        <div class="ps-badge sm">Ps</div>
+  <!-- ==================== TAB 2: PROGRESS PAGE (Open edX Style) ==================== -->
+  <section id="view-progress" class="view">
+    <div class="edx-container" id="progress-content"></div>
+  </section>
+
+  <!-- ==================== TAB 3: COMPASS EXAM LOBBY ==================== -->
+  <section id="view-compass-lobby" class="view">
+    <div class="edx-container" id="compass-lobby-content"></div>
+  </section>
+
+  <!-- ==================== TAB 4: REFERENCE (WORDING DECODER & SHORTCUTS) ==================== -->
+  <section id="view-reference" class="view">
+    <div class="edx-container" id="reference-content"></div>
+  </section>
+
+  <!-- ==================== VIEW 5: CERTIPORT COMPASS DELIVERY CLIENT ==================== -->
+  <section id="view-exam" class="view compass-client">
+    <div class="cc-header">
+      <div class="cc-header-left">
+        <span class="cc-badge">COMPASS</span>
         <div>
-          <div class="compass-exam-title" id="compass-exam-title">Adobe Certified Professional — Photoshop 2025–2026</div>
-          <div class="compass-exam-sub" id="compass-exam-sub">Compass Exam Mode</div>
+          <div class="cc-title" id="cc-title">Adobe Certified Professional — Photoshop 2025–2026</div>
+          <div class="cc-sub" id="cc-sub">Exam Delivery Simulation</div>
         </div>
       </div>
-      <div class="compass-top-controls">
-        <span class="mode-indicator" id="compass-mode-badge">EXAM MODE</span>
-        <div class="compass-timer" id="compass-timer">
-          <span class="timer-ico">⏱</span>
-          <span id="timer-display">50:00</span>
-          <button class="timer-pause-btn" id="btn-pause-timer" title="Pause/Resume (Training Mode)">⏸</button>
+      <div class="cc-header-right">
+        <span class="cc-mode-tag" id="cc-mode-tag">EXAM</span>
+        <div class="cc-timer" id="cc-timer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="cc-timer-text">50:00</span>
+          <button class="cc-pause hidden" id="cc-pause-btn" title="Pause/Resume">Pause</button>
         </div>
-        <button class="c-btn c-btn-bridge" id="btn-compass-bridge" title="Lihat Slide Bridging untuk Objective ini">
-          💡 Bridging Hint
-        </button>
-        <button class="c-btn c-btn-danger" id="btn-compass-exit" title="Keluar ke Beranda">✕ Keluar</button>
+        <button class="cc-btn" id="cc-bridge-btn">Bridging Reference</button>
+        <button class="cc-btn cc-btn-exit" id="cc-exit-btn">Exit</button>
       </div>
     </div>
 
-    <!-- MAIN COMPASS CONTENT AREA -->
-    <div class="compass-main">
-      <div class="compass-paper" id="compass-paper">
-        <!-- Dynamic Question Content -->
-      </div>
+    <div class="cc-workspace">
+      <div class="cc-sheet" id="cc-sheet"></div>
     </div>
 
-    <!-- BOTTOM COMPASS CONTROL BAR (Signature Certiport Style) -->
-    <div class="compass-bottombar">
-      <div class="compass-bottom-left">
-        <button class="c-btn" id="btn-mark-review">⚑ Mark for Review</button>
-        <button class="c-btn" id="btn-reset-q">↺ Reset</button>
-        <button class="c-btn" id="btn-summary">☰ Summary</button>
+    <div class="cc-footer">
+      <div class="cc-footer-left">
+        <label class="cc-flag-toggle" id="cc-flag-wrap">
+          <input type="checkbox" id="cc-flag-chk" />
+          <span>Mark for Review</span>
+        </label>
+        <button class="cc-btn" id="cc-reset-btn">Reset</button>
+        <button class="cc-btn" id="cc-summary-btn">Summary</button>
       </div>
-      <div class="compass-qstrip" id="compass-qstrip">
-        <!-- Numbered pills -->
-      </div>
-      <div class="compass-bottom-right">
-        <button class="c-btn" id="btn-prev-q">◀ Previous</button>
-        <button class="c-btn c-btn-primary" id="btn-next-q">Next ▶</button>
-        <button class="c-btn c-btn-finish" id="btn-finish-exam">Finish Exam ✓</button>
+      <div class="cc-strip" id="cc-strip"></div>
+      <div class="cc-footer-right">
+        <button class="cc-btn" id="cc-prev-btn">Previous</button>
+        <button class="cc-btn cc-btn-next" id="cc-next-btn">Next</button>
+        <button class="cc-btn cc-btn-finish" id="cc-finish-btn">Finish Exam</button>
       </div>
     </div>
   </section>
 
-  <!-- ==================== VIEW 4: CERTIPORT SCORE REPORT & REVIEW ==================== -->
+  <!-- ==================== VIEW 6: CERTIPORT OFFICIAL SCORE REPORT ==================== -->
   <section id="view-report" class="view">
-    <div class="report-container" id="report-container">
-      <!-- Rendered score report + review -->
-    </div>
+    <div class="edx-container" id="report-content"></div>
   </section>
 
-  <!-- ==================== MODAL: SECTION PICKER ==================== -->
-  <div id="modal-sections" class="modal-backdrop hidden">
-    <div class="modal-box modal-lg">
-      <div class="modal-header">
-        <div>
-          <h3 id="modal-sec-title">Pilih Section GMetrix</h3>
-          <div class="muted" id="modal-sec-sub"></div>
-        </div>
-        <button class="icon-close" data-close-modal="modal-sections">✕</button>
+  <!-- ==================== OVERLAY: CLASSROOM SLIDE PRESENTATION ==================== -->
+  <div id="slide-overlay" class="slide-overlay hidden">
+    <div class="so-bar">
+      <div class="so-title" id="so-title">Module 1 · Bridging Presentation</div>
+      <div class="so-controls">
+        <span class="so-counter" id="so-counter">1 / 5</span>
+        <button class="edx-btn edx-btn-outline edx-btn-sm" id="so-prev">Prev</button>
+        <button class="edx-btn edx-btn-outline edx-btn-sm" id="so-next">Next</button>
+        <button class="edx-btn edx-btn-primary edx-btn-sm" id="so-close">Tutup (Esc)</button>
       </div>
-      <div class="modal-mode-bar">
-        <label class="toggle-opt">
-          <input type="radio" name="sec-mode" value="training" checked />
-          <span><strong>Training Mode</strong> (Bisa cek jawaban instan &amp; buka Bridging Hint)</span>
-        </label>
-        <label class="toggle-opt">
-          <input type="radio" name="sec-mode" value="exam" />
-          <span><strong>Strict Compass Mode</strong> (Timer ketat, tanpa hint sampai Finish)</span>
-        </label>
-      </div>
-      <div class="modal-body" id="modal-sec-list"></div>
     </div>
+    <div class="so-stage" id="so-stage"></div>
   </div>
 
   <!-- ==================== MODAL: COMPASS SUMMARY ==================== -->
-  <div id="modal-summary" class="modal-backdrop hidden">
-    <div class="modal-box modal-lg">
-      <div class="modal-header">
+  <div id="modal-summary" class="modal-mask hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-head">
         <div>
-          <h3>Exam Summary — Navigasi Soal</h3>
-          <div class="muted" id="summary-counts"></div>
+          <h3>Exam Summary</h3>
+          <div class="muted" id="summary-meta"></div>
         </div>
-        <button class="icon-close" data-close-modal="modal-summary">✕</button>
+        <button class="icon-btn" data-close="modal-summary">✕</button>
       </div>
-      <div class="modal-body" id="summary-table-wrap"></div>
-      <div class="modal-footer">
-        <button class="btn btn-outline" data-close-modal="modal-summary">Kembali ke Ujian</button>
-        <button class="btn btn-primary" id="btn-summary-finish">Selesaikan &amp; Nilai Ujian ✓</button>
+      <div class="modal-body" id="summary-body"></div>
+      <div class="modal-foot">
+        <button class="edx-btn edx-btn-outline" data-close="modal-summary">Return to Exam</button>
+        <button class="edx-btn edx-btn-primary" id="summary-finish-btn">Finish &amp; Score Exam</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== DRAWER MODAL: QUICK BRIDGING OVERLAY ==================== -->
-  <div id="modal-bridge" class="modal-backdrop hidden">
-    <div class="modal-box modal-xl">
-      <div class="modal-header bridge-header">
+  <!-- ==================== MODAL: BRIDGING REFERENCE DRAWER ==================== -->
+  <div id="modal-bridge" class="modal-mask hidden">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-head">
         <div>
-          <div class="bridge-pill" id="bridge-drawer-pill">BRIDGING GUIDE</div>
-          <h3 id="bridge-drawer-title">Jembatan Materi Domain</h3>
+          <div class="eyebrow" id="bridge-eyebrow">Bridging Reference</div>
+          <h3 id="bridge-title">Module Reference</h3>
         </div>
-        <div class="bridge-header-actions">
-          <button class="btn btn-outline btn-sm" id="btn-bridge-open-full">Buka Slide Deck Penuh ↗</button>
-          <button class="icon-close" data-close-modal="modal-bridge">✕</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="edx-btn edx-btn-outline edx-btn-sm" id="bridge-open-courseware">Buka di Courseware</button>
+          <button class="icon-btn" data-close="modal-bridge">✕</button>
         </div>
       </div>
-      <div class="modal-body bridge-drawer-body" id="bridge-drawer-body"></div>
+      <div class="modal-body" id="bridge-body"></div>
     </div>
   </div>
 
