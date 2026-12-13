@@ -27,7 +27,7 @@ R.forEach(r => {
     seen[u] = r.id;
   });
   (r.fields.helpSteps || []).forEach(s => {
-    if (!/^(Select|Drag|Type:|Highlight|Activate|In the|On the|Double-click)/.test(s)) errs.push(`${r.id}: odd step "${s}"`);
+    if (!/^(Select|Drag|Type:|Highlight|Activate|In the|On the|Double-click|Hover|Clear)/.test(s)) errs.push(`${r.id}: odd step "${s}"`);
   });
 });
 if (new Set(R.map(r => r.id)).size !== R.length) errs.push("duplicate entry id");
