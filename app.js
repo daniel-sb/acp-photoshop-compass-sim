@@ -216,14 +216,20 @@
 
   function renderReview() {
     const dec = loadReview();
-    const stepsHtml = (steps) => `<ol style="margin:6px 0 0 18px;padding:0">${(steps || []).map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
+    const list = (tag, items, attr = "") => `<${tag} ${attr} style="margin:6px 0 0 18px;padding:0">${items.map(s => `<li>${s}</li>`).join("")}</${tag}>`;
+    // The answer key per kind; ✓ marks the right options.
+    const answerHtml = (f) =>
+      f.kind === "match" ? list("ul", (f.pairs || []).map(p => `${esc(p.left)} → <strong>${esc(p.right)}</strong>`)) :
+      f.kind === "fitb" ? `<div class="lab-brief" style="margin:0 0 8px">${esc(f.sentence).replace(/\|(\d+)\|/g, (_, n) => `<strong>[${esc(f.blanks?.[n])}]</strong>`)}</div>` :
+      f.options ? list("ol", f.options.map((o, i) => (f.correctIndices || []).includes(i) ? `<strong>✓ ${esc(o)}</strong>` : esc(o)), "type=A") :
+      list("ol", (f.helpSteps || []).map(esc));
     const col = (label, f) => `
       <div class="side-panel" style="margin:0">
-        <div class="eyebrow">${label}</div>
+        <div class="eyebrow">${label} · ${esc(f.kind)}</div>
         <h3 style="margin:4px 0 8px;font-size:1rem">${esc(f.name)}</h3>
-        <div class="lab-brief" style="margin:0 0 8px">${f.promptHtml || ""}</div>
+        ${f.promptHtml ? `<div class="lab-brief" style="margin:0 0 8px">${f.promptHtml}</div>` : ""}
         ${f.helpIntro ? `<div class="muted">${esc(f.helpIntro)}</div>` : ""}
-        ${stepsHtml(f.helpSteps)}
+        ${answerHtml(f)}
       </div>`;
     const counts = REWRITES.reduce((c, r) => { const d = dec[r.id]?.decision || "pending"; c[d] = (c[d] || 0) + 1; return c; }, {});
 
@@ -1543,11 +1549,11 @@
             <div style="font-size:0.9rem;color:var(--ink-2)">${q.kind === "fitb" ? esc(q.sentence) : q.promptHtml}</div>
             <div class="review-ans-cols">
               <div class="review-ans-cell"><strong>Jawaban Anda:</strong><br>${esc(uT)}</div>
-              <div class="review-ans-cell"><strong>Kunci Resmi GMetrix:</strong><br>${esc(cT)}</div>
+              <div class="review-ans-cell"><strong>Kunci Jawaban:</strong><br>${esc(cT)}</div>
             </div>
             ${(q.helpIntro || q.helpSteps.length) ? `
               <div class="lab-steps">
-                <strong>Pembahasan / Langkah GMetrix:</strong>
+                <strong>Pembahasan / Langkah:</strong>
                 ${q.helpIntro ? `<div style="margin-top:3px">${esc(q.helpIntro)}</div>` : ""}
                 ${q.helpSteps.length ? `<ol>${q.helpSteps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
               </div>
