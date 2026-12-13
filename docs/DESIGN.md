@@ -50,5 +50,6 @@ Agreed on 2026-12-12 (grilling session). Each line is a decision; change it here
 - Each entry: `id`, `uids` (the bank repeats some items across sections), `status` (`draft` / `revise` / `approved`), `fields` (the fields that replace the original).
 - Only `approved` entries replace what students see. The original stays in `data.js` so Review Mode can show both side by side.
 - Review: open the site with `?review`, open the Review tab, mark each item OK or Revisi with a note, then Export JSON and hand the file over. The status fields are updated from that export.
+- After editing a rewrite file, run `node tools/check_rewrites.js` (coverage, duplicate uids, step wording, script tag in `index.html`).
 - SIM steps keep the bank's "Select ..." wording, so the right option does not stand out among distractors.
 - Before any public release, the build must drop the GMetrix originals from `data.js` (not done yet).
