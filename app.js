@@ -8,6 +8,7 @@
   const DOM_BY_NUM = Object.fromEntries(DOMAINS.map(d => [d.num, d]));
 
   const STORAGE_KEY = "acp_ps_edx_lms_v2";
+  const EXAM_KEY = "acp_ps_active_exam_v1";
 
   // Build flat sequential syllabus of ALL courseware units (5 Bridging Units + all GMetrix Sections per Domain)
   const BRIDGE_PAGES = [
@@ -353,13 +354,15 @@
     if (q.kind === "match") {
       let okCnt = 0;
       q.pairs.forEach((p, i) => { if (ans[i] === p.right) okCnt++; });
-      return { status: okCnt === q.pairs.length ? "correct" : "wrong", score: q.pairs.length ? okCnt / q.pairs.length : 0 };
+      const ok = okCnt === q.pairs.length;
+      return { status: ok ? "correct" : "wrong", score: ok ? 1 : 0 };
     }
     if (q.kind === "fitb") {
       const ks = Object.keys(q.blanks);
       let okCnt = 0;
       ks.forEach(k => { if (norm(ans[k]) === norm(q.blanks[k])) okCnt++; });
-      return { status: okCnt === ks.length ? "correct" : "wrong", score: ks.length ? okCnt / ks.length : 0 };
+      const ok = okCnt === ks.length;
+      return { status: ok ? "correct" : "wrong", score: ok ? 1 : 0 };
     }
     if (q.kind === "sim") {
       return { status: ans === "done" ? "correct" : "wrong", score: ans === "done" ? 1 : 0 };
@@ -403,7 +406,7 @@
                 <div><strong>${i + 1}.</strong> ${esc(p.left)}</div>
                 <div>
                   <select class="match-select" data-q="${q.uid}" data-midx="${i}">
-                    <option value="">-- Pilih pasangan --</option>
+                    <option value="">-- Select --</option>
                     ${matchOpts.map(ro => `<option value="${esc(ro)}" ${val === ro ? "selected" : ""}>${esc(ro)}</option>`).join("")}
                   </select>
                   ${checked && val !== p.right ? `<div style="font-size:0.78rem;color:var(--ok);font-weight:700;margin-top:3px">Benar: ${esc(p.right)}</div>` : ""}
@@ -419,10 +422,10 @@
       const sent = esc(q.sentence).replace(/\|(\d+)\|/g, (_, num) => {
         const val = cur[num] || "";
         const cls = checked ? (norm(val) === norm(q.blanks[num]) ? "is-correct" : "is-wrong") : "";
-        return `<input type="text" class="fitb-field ${cls}" data-q="${q.uid}" data-fnum="${num}" value="${esc(val)}" placeholder="isi istilah..." autocomplete="off" />`;
+        return `<input type="text" class="fitb-field ${cls}" data-q="${q.uid}" data-fnum="${num}" value="${esc(val)}" placeholder="type answer..." autocomplete="off" />`;
       });
       return `
-        <div class="muted">Lengkapi bagian kosong berikut dengan istilah resmi Adobe Photoshop:</div>
+        <div class="muted">Fill in the blanks with the correct Adobe Photoshop term:</div>
         <div class="fitb-sentence">${sent}</div>
         ${allowHelpers ? `
           <div class="wb-row">
@@ -1004,6 +1007,10 @@
   }
 
   function launchCompass({ title, subtitle, mode, durationSec, questions }) {
+    if (mode === "exam" && window.innerWidth < 1024) {
+      alert("Use a laptop/PC (screen width 1024px or more) for the exam simulation.\nGunakan laptop/PC untuk simulasi ujian.");
+      return;
+    }
     clearInterval(state.timerHandle);
     const matchShuffles = {};
     const wordBanks = {};
@@ -1019,31 +1026,75 @@
     state.exam = {
       title, subtitle, mode,
       totalSec: durationSec, remainingSec: durationSec, paused: false,
+      // Timer runs off a wall-clock deadline so closing the tab does not stop it (like the real exam).
+      deadline: Date.now() + durationSec * 1000,
       questions, index: 0,
       answers: {}, flagged: {}, checked: {}, revealed: {},
       matchShuffles, wordBanks,
     };
+    enterCompass();
+  }
 
+  function enterCompass() {
+    const { title, subtitle, mode } = state.exam;
     $("cc-title").textContent = title;
     $("cc-sub").textContent = subtitle;
     const tag = $("cc-mode-tag");
     tag.textContent = mode === "training" ? "TRAINING" : "EXAM";
     tag.classList.toggle("training", mode === "training");
     $("cc-pause-btn").classList.toggle("hidden", mode !== "training");
-    $("cc-bridge-btn").disabled = mode === "exam";
-    $("cc-bridge-btn").title = mode === "exam" ? "Terkunci saat Exam Mode (tersedia di Score Report)" : "Buka Bridging Reference";
+    $("cc-pause-btn").textContent = state.exam.paused ? "Resume" : "Pause";
+    $("cc-bridge-btn").classList.toggle("hidden", mode === "exam");
 
     startTimer();
     setView("exam");
     renderCompassQuestion();
   }
 
+  // ==================== ACTIVE EXAM PERSISTENCE ====================
+  function saveExam() {
+    const ex = state.exam; if (!ex) return;
+    const { questions, ...rest } = ex;
+    try { localStorage.setItem(EXAM_KEY, JSON.stringify({ ...rest, uids: questions.map(q => q.uid) })); } catch { /* storage full: exam still runs in memory */ }
+  }
+  function clearExam() { localStorage.removeItem(EXAM_KEY); }
+
+  function restoreExam() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(EXAM_KEY) || "null"); } catch { saved = null; }
+    if (!saved || !Array.isArray(saved.uids)) return clearExam();
+    const { uids, ...rest } = saved;
+    const questions = uids.map(uid => Q_BY_UID[uid]).filter(Boolean);
+    if (!questions.length) return clearExam();
+    state.exam = { ...rest, questions, index: Math.min(rest.index || 0, questions.length - 1) };
+    syncRemaining();
+    if (state.exam.remainingSec === 0) {
+      enterCompass();
+      finishCompassExam(true);
+      return;
+    }
+    const left = `${Math.floor(state.exam.remainingSec / 60)} min`;
+    if (confirm(`You have an unfinished exam: "${state.exam.title}" (${left} left). Resume?\n\nAda ujian yang belum selesai. Lanjutkan?`)) {
+      enterCompass();
+    } else {
+      state.exam = null;
+      clearExam();
+    }
+  }
+
+  function syncRemaining() {
+    const ex = state.exam;
+    if (!ex || ex.paused) return;
+    ex.remainingSec = Math.max(0, Math.ceil((ex.deadline - Date.now()) / 1000));
+  }
+
   function startTimer() {
     clearInterval(state.timerHandle);
+    syncRemaining();
     paintTimer();
     state.timerHandle = setInterval(() => {
       if (!state.exam || state.exam.paused) return;
-      state.exam.remainingSec = Math.max(0, state.exam.remainingSec - 1);
+      syncRemaining();
       paintTimer();
       if (state.exam.remainingSec === 0) {
         clearInterval(state.timerHandle);
@@ -1088,14 +1139,17 @@
       }
     }
 
+    // Exam mode shows only the question number: titles and objectives give answers away.
     $("cc-sheet").innerHTML = `
       <div class="cc-sheet-meta">
-        <div><strong>Question ${ex.index + 1} of ${ex.questions.length}</strong> &nbsp;|&nbsp; Domain ${q.domain} · Obj ${esc(q.objectiveCode)} &nbsp;|&nbsp; ${q.kind.toUpperCase()}</div>
-        <div>${esc(q.sectionName)}</div>
+        <div><strong>Question ${ex.index + 1} of ${ex.questions.length}</strong>${isTraining ? ` &nbsp;|&nbsp; Domain ${q.domain} · Obj ${esc(q.objectiveCode)} &nbsp;|&nbsp; ${q.kind.toUpperCase()}` : ""}</div>
+        ${isTraining ? `<div>${esc(q.sectionName)}</div>` : ""}
       </div>
       <div class="cc-sheet-body">
-        <h2 style="margin:0 0 6px;font-size:1.08rem">${esc(q.name)}</h2>
-        ${q.objectiveName ? `<div class="muted" style="font-size:0.8rem;margin-bottom:14px">${esc(q.objectiveName)}</div>` : ""}
+        ${isTraining ? `
+          <h2 style="margin:0 0 6px;font-size:1.08rem">${esc(q.name)}</h2>
+          ${q.objectiveName ? `<div class="muted" style="font-size:0.8rem;margin-bottom:14px">${esc(q.objectiveName)}</div>` : ""}
+        ` : ""}
         ${renderQuestionBodyHtml(q, ans, checked, isTraining, ex.matchShuffles[q.uid] || [], ex.wordBanks[q.uid] || [], rev)}
         ${trainBlock}
       </div>
@@ -1165,6 +1219,7 @@
     $("cc-strip").querySelectorAll("[data-cjump]").forEach(b => {
       b.onclick = () => { ex.index = Number(b.dataset.cjump); renderCompassQuestion(); };
     });
+    saveExam(); // every exam mutation re-renders the footer, so this is the single save point
   }
 
   function openSummary() {
@@ -1174,13 +1229,12 @@
     $("summary-meta").textContent = `Answered: ${ansCnt}/${ex.questions.length} · Unanswered: ${ex.questions.length - ansCnt} · Marked for Review: ${flgCnt}`;
     $("summary-body").innerHTML = `
       <table class="edx-table">
-        <thead><tr><th>#</th><th>Task</th><th>Objective</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>#</th>${ex.mode === "training" ? "<th>Task</th><th>Objective</th>" : ""}<th>Status</th><th></th></tr></thead>
         <tbody>
           ${ex.questions.map((q, i) => `
             <tr>
-              <td><strong>${i + 1}</strong></td>
-              <td>${esc(q.name)}</td>
-              <td>D${q.domain} · ${esc(q.objectiveCode)}</td>
+              <td><strong>Question ${i + 1}</strong></td>
+              ${ex.mode === "training" ? `<td>${esc(q.name)}</td><td>D${q.domain} · ${esc(q.objectiveCode)}</td>` : ""}
               <td>${isAnswered(q, ex.answers[q.uid]) ? '<span class="tag-flat graded">Answered</span>' : '<span class="tag-flat">Unanswered</span>'} ${ex.flagged[q.uid] ? '<span class="tag-flat" style="background:var(--warn-bg);color:var(--warn)">Review</span>' : ""}</td>
               <td><button class="edx-btn edx-btn-outline edx-btn-sm" data-sjump="${i}">Open</button></td>
             </tr>
@@ -1198,9 +1252,11 @@
     const ex = state.exam; if (!ex) return;
     if (!timeUp) {
       const un = ex.questions.filter(q => !isAnswered(q, ex.answers[q.uid])).length;
-      if (un > 0 && !confirm(`Masih ada ${un} soal belum dijawab. Akhiri ujian dan tampilkan Score Report?`)) return;
+      if (un > 0 && !confirm(`${un} question(s) unanswered. Finish the exam and show the Score Report?`)) return;
     }
     clearInterval(state.timerHandle);
+    syncRemaining();
+    clearExam();
     closeModal("modal-summary");
 
     let scoreSum = 0, okCnt = 0, badCnt = 0, unCnt = 0;
@@ -1286,9 +1342,10 @@
         </div>
         <div class="report-grid">
           <div class="score-box ${r.passed ? "pass" : "fail"}">
-            <div class="eyebrow">Candidate Score</div>
+            <div class="eyebrow">Estimated Score (Estimasi)</div>
             <div class="score-num">${r.scaled}</div>
             <div class="muted">Passing Score: 700 / 1000</div>
+            <div class="muted" style="font-size:0.75rem;margin-top:4px">Estimasi linear (% benar × 1000). Bukan skor resmi Certiport.</div>
             <div class="score-verdict">${r.passed ? "PASS" : "DID NOT PASS"}</div>
           </div>
           <div>
@@ -1459,9 +1516,13 @@
   $("cc-finish-btn").onclick = () => finishCompassExam(false);
   $("summary-finish-btn").onclick = () => finishCompassExam(false);
   $("cc-pause-btn").onclick = () => {
-    if (!state.exam || state.exam.mode !== "training") return;
-    state.exam.paused = !state.exam.paused;
-    $("cc-pause-btn").textContent = state.exam.paused ? "Resume" : "Pause";
+    const ex = state.exam;
+    if (!ex || ex.mode !== "training") return;
+    syncRemaining();
+    ex.paused = !ex.paused;
+    if (!ex.paused) ex.deadline = Date.now() + ex.remainingSec * 1000;
+    $("cc-pause-btn").textContent = ex.paused ? "Resume" : "Pause";
+    saveExam();
   };
   $("cc-bridge-btn").onclick = () => {
     if (!state.exam || state.exam.mode === "exam") return;
@@ -1469,12 +1530,17 @@
     openBridgeModal(q.domain, q.objectiveCode);
   };
   $("cc-exit-btn").onclick = () => {
-    if (confirm("Keluar dari simulasi ujian dan kembali ke Course?")) {
+    if (confirm("Exit the exam? Your answers will be discarded.")) {
       clearInterval(state.timerHandle);
       state.exam = null;
+      clearExam();
       setView("outline");
     }
   };
+
+  window.addEventListener("beforeunload", (e) => {
+    if (state.view === "exam" && state.exam) { e.preventDefault(); e.returnValue = ""; }
+  });
 
   document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => closeModal(b.dataset.close); });
   document.querySelectorAll(".modal-mask").forEach(m => { m.onclick = (e) => { if (e.target === m) m.classList.add("hidden"); }; });
@@ -1491,4 +1557,5 @@
   });
 
   renderOutline();
+  restoreExam();
 })();

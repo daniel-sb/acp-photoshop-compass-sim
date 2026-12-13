@@ -480,7 +480,7 @@ kbd {
 
 .cc-footer {
   background: #232C35; color: #E5E7EB; padding: 9px 16px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
   border-top: 1px solid #12171D; flex-shrink: 0;
 }
 .cc-footer-left, .cc-footer-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -489,9 +489,10 @@ kbd {
   padding: 5px 10px; border: 1px solid #4B5866; border-radius: 2px; background: #2F3B47; cursor: pointer;
 }
 .cc-flag-toggle.flagged { background: #7A4B00; border-color: #D98E00; color: #fff; }
-.cc-strip { display: flex; gap: 4px; overflow-x: auto; max-width: 50%; padding: 2px; }
+/* Strip gets its own full-width row above the buttons so all 35 numbers stay visible. */
+.cc-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; order: -1; flex-basis: 100%; padding: 2px; }
 .cc-qnum {
-  min-width: 28px; height: 26px; border: 1px solid #4B5866; border-radius: 2px;
+  min-width: 44px; height: 44px; border: 1px solid #4B5866; border-radius: 2px;
   background: #2F3B47; color: #CBD5E1; font-family: var(--font-mono); font-size: 0.76rem;
   font-weight: 700; cursor: pointer; flex-shrink: 0; position: relative;
 }
