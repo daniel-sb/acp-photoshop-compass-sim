@@ -7,6 +7,18 @@
   const SEC_BY_ID = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
   const DOM_BY_NUM = Object.fromEntries(DOMAINS.map(d => [d.num, d]));
 
+  // Rewritten items (content/rewrites-d*.js). Approved ones replace the original fields in place;
+  // ORIGINAL keeps a copy so Review Mode can show both side by side.
+  const REWRITES = window.ACP_REWRITES || [];
+  const ORIGINAL = {};
+  REWRITES.forEach(r => r.uids.forEach(uid => {
+    const q = Q_BY_UID[uid];
+    if (!q) return console.warn("Rewrite points to unknown uid", uid);
+    ORIGINAL[uid] ||= { ...q }; // first snapshot only, before any override
+    if (r.status === "approved") Object.assign(q, r.fields);
+  }));
+  const REVIEW_KEY = "acp_ps_review_v1";
+
   const STORAGE_KEY = "acp_ps_edx_lms_v2";
   const EXAM_KEY = "acp_ps_active_exam_v1";
 
@@ -182,7 +194,7 @@
     $(`view-${viewName}`).classList.add("active");
     $("lms-header").classList.toggle("hidden", viewName === "exam");
 
-    const tabMap = { outline: "outline", courseware: "outline", progress: "progress", "compass-lobby": "compass-lobby", reference: "reference", report: "compass-lobby" };
+    const tabMap = { outline: "outline", courseware: "outline", progress: "progress", "compass-lobby": "compass-lobby", reference: "reference", report: "compass-lobby", review: "review" };
     const activeTab = tabMap[viewName] || "";
     document.querySelectorAll(".lms-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === activeTab));
 
@@ -191,7 +203,81 @@
     if (viewName === "progress") renderProgressPage();
     if (viewName === "compass-lobby") renderCompassLobby();
     if (viewName === "reference") renderReferencePage();
+    if (viewName === "review") renderReview();
     window.scrollTo(0, 0);
+  }
+
+  // ==================== REVIEW MODE (teacher only, opened with ?review) ====================
+  // Decisions stay in this browser until exported; the exported JSON is used to update the status
+  // fields in content/rewrites-d*.js.
+  function loadReview() {
+    try { return JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}"); } catch { return {}; }
+  }
+
+  function renderReview() {
+    const dec = loadReview();
+    const stepsHtml = (steps) => `<ol style="margin:6px 0 0 18px;padding:0">${(steps || []).map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
+    const col = (label, f) => `
+      <div class="side-panel" style="margin:0">
+        <div class="eyebrow">${label}</div>
+        <h3 style="margin:4px 0 8px;font-size:1rem">${esc(f.name)}</h3>
+        <div class="lab-brief" style="margin:0 0 8px">${f.promptHtml || ""}</div>
+        ${f.helpIntro ? `<div class="muted">${esc(f.helpIntro)}</div>` : ""}
+        ${stepsHtml(f.helpSteps)}
+      </div>`;
+    const counts = REWRITES.reduce((c, r) => { const d = dec[r.id]?.decision || "pending"; c[d] = (c[d] || 0) + 1; return c; }, {});
+
+    $("review-content").innerHTML = `
+      <div class="outline-toolbar">
+        <div>
+          <h1 class="page-h1">Review Rewrite Soal</h1>
+          <p class="page-sub">${REWRITES.length} item · OK: ${counts.ok || 0} · Revisi: ${counts.revise || 0} · Belum: ${counts.pending || 0}. Keputusan tersimpan di browser ini sampai di-export.</p>
+        </div>
+        <button class="edx-btn edx-btn-primary edx-btn-sm" id="review-export">Export JSON</button>
+      </div>
+      ${REWRITES.map(r => {
+        const d = dec[r.id] || {};
+        return `
+          <div class="edx-problem" data-rev="${esc(r.id)}">
+            <div class="edx-problem-head">
+              <h3 class="edx-problem-title">${esc(r.id)}</h3>
+              <span class="edx-problem-points">File: ${esc(r.status)} · ${r.uids.length} uid · Keputusan: ${d.decision === "ok" ? "OK" : d.decision === "revise" ? "Revisi" : "belum"}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              ${col("Original (GMetrix)", ORIGINAL[r.uids[0]] || {})}
+              ${col("Rewrite", { ...(ORIGINAL[r.uids[0]] || {}), ...r.fields })}
+            </div>
+            <label class="muted" style="display:block;margin-top:10px">Catatan revisi
+              <textarea data-rev-note rows="2" style="width:100%;margin-top:4px;font:inherit">${esc(d.note || "")}</textarea>
+            </label>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="edx-btn edx-btn-sm ${d.decision === "ok" ? "edx-btn-brand" : "edx-btn-outline"}" data-rev-dec="ok">OK</button>
+              <button class="edx-btn edx-btn-sm ${d.decision === "revise" ? "edx-btn-primary" : "edx-btn-outline"}" data-rev-dec="revise">Revisi</button>
+            </div>
+          </div>`;
+      }).join("")}
+    `;
+
+    $("review-content").querySelectorAll("[data-rev]").forEach(card => {
+      const id = card.dataset.rev;
+      const save = (patch) => {
+        const all = loadReview();
+        all[id] = { ...all[id], ...patch };
+        localStorage.setItem(REVIEW_KEY, JSON.stringify(all));
+      };
+      card.querySelector("[data-rev-note]").oninput = (e) => save({ note: e.target.value });
+      card.querySelectorAll("[data-rev-dec]").forEach(b => {
+        b.onclick = () => { save({ decision: b.dataset.revDec }); renderReview(); };
+      });
+    });
+    $("review-export").onclick = () => {
+      const blob = new Blob([JSON.stringify(loadReview(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `review-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
   }
 
   function openUnit(unitId) {
@@ -1624,6 +1710,7 @@
     }
   });
 
+  if (new URLSearchParams(location.search).has("review")) $("tab-review").classList.remove("hidden");
   renderOutline();
   restoreExam();
 })();

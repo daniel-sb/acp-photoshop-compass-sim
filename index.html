@@ -29,6 +29,7 @@
         <button class="lms-tab" data-tab="progress">Progress</button>
         <button class="lms-tab" data-tab="compass-lobby">Compass Exam</button>
         <button class="lms-tab" data-tab="reference">Wording &amp; Shortcuts</button>
+        <button class="lms-tab hidden" data-tab="review" id="tab-review">Review</button>
       </div>
     </nav>
   </header>
@@ -164,6 +165,11 @@
     <div class="edx-container" id="reference-content"></div>
   </section>
 
+  <!-- ==================== REVIEW MODE (teacher, ?review) ==================== -->
+  <section id="view-review" class="view">
+    <div class="edx-container" id="review-content"></div>
+  </section>
+
   <!-- ==================== VIEW 5: CERTIPORT COMPASS DELIVERY CLIENT ==================== -->
   <section id="view-exam" class="view compass-client">
     <div class="cc-header">
@@ -263,6 +269,7 @@
   </div>
 
   <script src="data.js"></script>
+  <script src="content/rewrites-d1.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

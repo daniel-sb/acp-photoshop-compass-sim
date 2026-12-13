@@ -43,4 +43,12 @@ Agreed on 2026-12-12 (grilling session). Each line is a decision; change it here
 1. Exam engine: sterile Exam mode, all-or-nothing scoring, persist/resume, 44px question strip, desktop lock, shell fixes. **Done.**
 2. SIM step-quiz, distractor generator, Lab Mode checklist, new mock composition. **Done.** Distractor quality is checked by hand during the phase 4 review.
 3. Cloudflare Pages + Access deploy, Google Form submit, take down GitHub Pages, repo private. (Can move ahead of phase 2 once phase 0 is ready.)
-4. Review Mode, then rewrite per domain until every item is `approved`.
+4. Review Mode, then rewrite per domain until every item is `approved`. Review Mode **done**; Domain 1 SIM pilot written (status `draft`).
+
+## Rewrite workflow (phase 4)
+- Rewrites live in `content/rewrites-d<N>.js` (one file per domain, loaded by `index.html` before `app.js`). A JS file instead of JSON so the site still works from `file://` without a fetch or a rebuild.
+- Each entry: `id`, `uids` (the bank repeats some items across sections), `status` (`draft` / `revise` / `approved`), `fields` (the fields that replace the original).
+- Only `approved` entries replace what students see. The original stays in `data.js` so Review Mode can show both side by side.
+- Review: open the site with `?review`, open the Review tab, mark each item OK or Revisi with a note, then Export JSON and hand the file over. The status fields are updated from that export.
+- SIM steps keep the bank's "Select ..." wording, so the right option does not stand out among distractors.
+- Before any public release, the build must drop the GMetrix originals from `data.js` (not done yet).
