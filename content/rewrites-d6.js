@@ -1,0 +1,115 @@
+// Rewritten SIM items for Domain 6 (Publishing Digital Media). See rewrites-d1.js for the format.
+// Steps keep the bank's "Select ..." wording so the right option does not stand out among distractors.
+(window.ACP_REWRITES ||= []).push(
+  {
+    id: "d6-export-as-jpg",
+    uids: ["d6_s02_q1_469439", "d6_s04_q6_469235"],
+    status: "draft",
+    fields: {
+      name: "Export a Copy as JPG",
+      promptHtml: "<p>Use Export As to save a <strong>JPG</strong> copy of the image. Keep every other setting at its default.</p>",
+      helpIntro: "Export As writes a flattened copy and leaves the PSD as it is. PNG is selected by default, so the format has to be changed for a JPG.",
+      helpSteps: [
+        "Select the File menu",
+        "Select Export",
+        "Select Export As",
+        "Select the Format dropdown arrow",
+        "Select JPG",
+        "Select Export",
+        "Select Save or select the Enter key on the keyboard",
+      ],
+    },
+  },
+  {
+    id: "d6-resize-for-screen",
+    uids: ["d6_s02_q2_469202", "d6_s04_q9_469349"],
+    status: "draft",
+    fields: {
+      name: "Resize an Image for Screens",
+      promptHtml: "<p>The photo is going on a website. Use Image Size to make it <strong>1200 pixels</strong> wide. The Width unit is already set to Pixels and Resample is on.</p>",
+      helpIntro: "Screens show pixels, so for web and social media the pixel width is what matters. Resolution (ppi) only changes how large the image prints.",
+      helpSteps: [
+        "Select the Image menu",
+        "Select Image Size",
+        "Activate the cursor in the Width field",
+        "Type: 1200",
+        "Select the OK button or select the Enter key on the keyboard",
+      ],
+    },
+  },
+  {
+    id: "d6-export-one-artboard",
+    uids: ["d6_s02_q3_471396", "d6_s04_q5_471395"],
+    status: "draft",
+    fields: {
+      name: "Export a Single Artboard",
+      promptHtml: "<p>Export only <strong>Artboard 3</strong>. No other artboard may be exported. Keep the default settings.</p>",
+      helpIntro: "Export As lists every artboard. Clearing Select All and then ticking one artboard exports just that one.",
+      helpSteps: [
+        "Select the File menu",
+        "Select Export",
+        "Select Export As",
+        "Clear the Select All checkbox",
+        "Select the Artboard 3 checkbox",
+        "Select Export",
+        "Select Save or select the Enter key on the keyboard",
+      ],
+    },
+  },
+  {
+    id: "d6-export-visible-with-metadata",
+    uids: ["d6_s02_q4_469165", "d6_s04_q7_469287"],
+    status: "draft",
+    fields: {
+      name: "Export Visible Layers with Copyright Info",
+      promptHtml: "<p>Hide the <strong>Draft Notes</strong> and <strong>Guide Grid</strong> layers. Then export what is visible as a PNG that includes the copyright and contact information.</p>",
+      helpIntro: "Hidden layers are left out of an export. Copyright and contact details come from File > File Info and are added only when that metadata option is chosen.",
+      helpSteps: [
+        "Select the eye icon next to the Draft Notes layer",
+        "Select the eye icon next to the Guide Grid layer",
+        "Select the File menu",
+        "Select Export",
+        "Select Export As",
+        "Under Metadata, select the Copyright and Contact Info option",
+        "Select Export",
+        "Select Save or select the Enter key on the keyboard",
+      ],
+    },
+  },
+  {
+    id: "d6-save-cloud-copy",
+    uids: ["d6_s02_q5_469229", "d6_s04_q8_469314"],
+    status: "draft",
+    fields: {
+      name: "Save a Copy as a Cloud Document",
+      promptHtml: "<p>Save a copy of this file as a <strong>cloud document</strong> so it can be opened on another computer.</p>",
+      helpIntro: "Cloud documents are stored in your Creative Cloud account and can be opened from any computer or iPad signed in to it.",
+      helpSteps: [
+        "Select the File menu",
+        "Select Save a Copy",
+        "Select Save to cloud documents",
+        "Select Save",
+      ],
+    },
+  },
+  {
+    id: "d6-library-assets",
+    uids: ["d6_s02_q7_469210", "d6_s04_q3_469335"],
+    status: "draft",
+    fields: {
+      name: "Collect Assets in a Library",
+      promptHtml: "<p>Create a library named <strong>Cafe Kit</strong>. Add the <strong>logo</strong> and the <strong>coffee cup</strong> from the menu design to it.</p>",
+      helpIntro: "Creative Cloud Libraries make the same logos, colors and graphics available in other documents and other Adobe apps.",
+      helpSteps: [
+        "Select the Libraries panel",
+        "Select the menu icon",
+        "Select Create new library",
+        "Activate the cursor on the Library name field",
+        "Type: Cafe Kit",
+        "Select Create or select the Enter key on the keyboard",
+        "Drag the logo from the menu design to the Library panel",
+        "Drag the coffee cup from the menu design to the Library panel",
+      ],
+    },
+  },
+);

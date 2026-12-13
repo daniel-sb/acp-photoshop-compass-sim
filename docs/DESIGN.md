@@ -43,7 +43,7 @@ Agreed on 2026-12-12 (grilling session). Each line is a decision; change it here
 1. Exam engine: sterile Exam mode, all-or-nothing scoring, persist/resume, 44px question strip, desktop lock, shell fixes. **Done.**
 2. SIM step-quiz, distractor generator, Lab Mode checklist, new mock composition. **Done.** Distractor quality is checked by hand during the phase 4 review.
 3. Cloudflare Pages + Access deploy, Google Form submit, take down GitHub Pages, repo private. (Can move ahead of phase 2 once phase 0 is ready.)
-4. Review Mode, then rewrite per domain until every item is `approved`. Review Mode **done**; Domain 1 SIM pilot written (status `draft`).
+4. Review Mode, then rewrite per domain until every item is `approved`. Review Mode **done**; all 159 SIM items rewritten (80 entries, status `draft`, waiting for review). Non-SIM items (MCQ/TF/MULTI/MATCH/FITB) not rewritten yet.
 
 ## Rewrite workflow (phase 4)
 - Rewrites live in `content/rewrites-d<N>.js` (one file per domain, loaded by `index.html` before `app.js`). A JS file instead of JSON so the site still works from `file://` without a fetch or a rebuild.
