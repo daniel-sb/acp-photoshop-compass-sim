@@ -41,6 +41,6 @@ Agreed on 2026-12-12 (grilling session). Each line is a decision; change it here
 ## Phases
 0. Owner: create the Cloudflare account and the Google Form.
 1. Exam engine: sterile Exam mode, all-or-nothing scoring, persist/resume, 44px question strip, desktop lock, shell fixes. **Done.**
-2. SIM step-quiz, distractor generator, Lab Mode checklist, new mock composition.
+2. SIM step-quiz, distractor generator, Lab Mode checklist, new mock composition. **Done.** Distractor quality is checked by hand during the phase 4 review.
 3. Cloudflare Pages + Access deploy, Google Form submit, take down GitHub Pages, repo private. (Can move ahead of phase 2 once phase 0 is ready.)
 4. Review Mode, then rewrite per domain until every item is `approved`.

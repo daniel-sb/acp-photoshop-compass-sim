@@ -62,7 +62,7 @@
     // In-courseware interactive state per question uid
     cwAnswers: {},
     cwChecked: {},
-    cwRevealed: {},
+    cwSimOpts: {},
     cwShuffles: {},
     cwWordBanks: {},
     // Classroom presentation overlay
@@ -82,6 +82,19 @@
   QUESTIONS.forEach(q => {
     if (q.kind === "fitb") (FITB_BY_DOM[q.domain] ||= []).push(...Object.values(q.blanks));
   });
+
+  // SIM step-quiz: distractor pool = steps of other SIM items, per domain. Shortcut steps are left out
+  // because a shortcut is often another valid path to the same command.
+  const TYPE_RE = /^Type:\s*(.+)$/i;
+  const SHORTCUT_RE = /\b(ctrl|cmd|command)\b|shift\s*\+|alt\s*\+/i;
+  const SIM_STEPS_BY_DOM = {};
+  QUESTIONS.forEach(q => {
+    if (q.kind !== "sim") return;
+    q.helpSteps.forEach(s => {
+      if (!TYPE_RE.test(s) && !SHORTCUT_RE.test(s)) (SIM_STEPS_BY_DOM[q.domain] ||= new Set()).add(s);
+    });
+  });
+  const ALL_SIM_STEPS = [...new Set(Object.values(SIM_STEPS_BY_DOM).flatMap(s => [...s]))];
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "")
@@ -118,6 +131,48 @@
       state.cwWordBanks[q.uid] = shuffle([...corr, ...others]);
     }
     return state.cwWordBanks[q.uid];
+  }
+
+  // Per step: null for a "Type: X" step (text input), else 4 shuffled options. Options always follow the
+  // correct path. None of the item's own steps is used as a distractor, so steps whose order does not
+  // matter (e.g. several drags) never show up as a second right answer.
+  function buildSimOpts(q) {
+    const own = new Set(q.helpSteps.map(norm));
+    const domPool = [...(SIM_STEPS_BY_DOM[q.domain] || [])].filter(s => !own.has(norm(s)));
+    const widePool = ALL_SIM_STEPS.filter(s => !own.has(norm(s)));
+    return q.helpSteps.map(step => {
+      if (TYPE_RE.test(step)) return null;
+      const verb = step.split(" ")[0];
+      const picked = [];
+      for (const pool of [domPool.filter(s => s.split(" ")[0] === verb), domPool, widePool]) {
+        for (const s of shuffle(pool)) {
+          if (picked.length === 3) break;
+          if (!picked.includes(s)) picked.push(s);
+        }
+      }
+      return shuffle([step, ...picked]);
+    });
+  }
+  // store: a per-session cache object (courseware) or ex.simOpts (persisted with the exam).
+  const simOptsFor = (store, q) => (store[q.uid] ||= buildSimOpts(q));
+
+  function simStepOk(step, pick) {
+    const m = step.match(TYPE_RE);
+    return m ? norm(pick) === norm(m[1]) : pick === step;
+  }
+
+  function bindSimEvents(root, q, ans, setAns) {
+    const picks = Array.isArray(ans) ? ans : [];
+    root.querySelectorAll("[data-simval]").forEach(b => {
+      b.onclick = () => setAns([...picks, b.dataset.simval]);
+      b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } };
+    });
+    const inp = root.querySelector("[data-simtype]");
+    const ok = root.querySelector("[data-simok]");
+    if (ok) ok.onclick = () => { if (inp.value.trim()) setAns([...picks, inp.value.trim()]); };
+    if (inp) inp.onkeydown = (e) => { if (e.key === "Enter") ok.click(); };
+    const undo = root.querySelector("[data-simundo]");
+    if (undo) undo.onclick = () => setAns(picks.slice(0, -1));
   }
 
   // ==================== NAVIGATION & VIEWS ====================
@@ -337,7 +392,7 @@
     if (q.kind === "multi") return Array.isArray(ans) && ans.length > 0;
     if (q.kind === "match") return typeof ans === "object" && Object.values(ans).some(v => v && v.length > 0);
     if (q.kind === "fitb") return typeof ans === "object" && Object.values(ans).some(v => String(v || "").trim().length > 0);
-    if (q.kind === "sim") return ans === "done" || ans === "need_review";
+    if (q.kind === "sim") return Array.isArray(ans) && ans.length === q.helpSteps.length;
     return false;
   }
 
@@ -365,12 +420,14 @@
       return { status: ok ? "correct" : "wrong", score: ok ? 1 : 0 };
     }
     if (q.kind === "sim") {
-      return { status: ans === "done" ? "correct" : "wrong", score: ans === "done" ? 1 : 0 };
+      const ok = q.helpSteps.every((s, i) => simStepOk(s, ans[i]));
+      return { status: ok ? "correct" : "wrong", score: ok ? 1 : 0 };
     }
     return { status: "wrong", score: 0 };
   }
 
-  function renderQuestionBodyHtml(q, ans, checked, allowHelpers, matchOpts, wordBank, revealedSteps = 0) {
+  // matchOpts holds the shuffled right-hand column for MATCH, or the per-step options for SIM.
+  function renderQuestionBodyHtml(q, ans, checked, allowHelpers, matchOpts, wordBank) {
     if (q.kind === "mcq" || q.kind === "tf" || q.kind === "multi") {
       const isMulti = q.kind === "multi";
       return `
@@ -436,28 +493,48 @@
       `;
     }
     if (q.kind === "sim") {
-      const tot = q.helpSteps.length;
+      const steps = q.helpSteps;
+      const picks = Array.isArray(ans) ? ans : [];
+      const k = picks.length;
+      const cur = steps[k];
+      const opts = matchOpts[k];
+      // Practice shows right/wrong per step as soon as it is picked; Exam shows the picks only.
+      const doneList = picks.map((p, i) => {
+        const ok = simStepOk(steps[i], p);
+        const mark = allowHelpers ? (ok ? `<span class="sim-ok">✓</span>` : `<span class="sim-bad">✗</span>`) : "";
+        const fix = allowHelpers && !ok ? `<div class="sim-fix">Benar: ${esc(steps[i])}</div>` : "";
+        return `<li>${mark} ${esc(p)}${fix}</li>`;
+      }).join("");
       return `
         <div class="cc-ps-bar">
           <span><strong>Photoshop 2025–2026</strong> · File · Edit · Image · Layer · Type · Select · Filter · View · Window</span>
           <span>Live-in-the-App Task</span>
         </div>
         <div class="lab-brief">${q.promptHtml}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button type="button" class="edx-btn edx-btn-sm ${ans === "done" ? "edx-btn-brand" : "edx-btn-outline"}" data-q="${q.uid}" data-sim="done">Tandai Selesai</button>
-          <button type="button" class="edx-btn edx-btn-sm ${ans === "need_review" ? "edx-btn-primary" : "edx-btn-outline"}" data-q="${q.uid}" data-sim="need_review">Perlu Review</button>
-          ${allowHelpers && tot > 0 ? `
-            <button type="button" class="edx-btn edx-btn-outline edx-btn-sm" data-q="${q.uid}" data-reveal="1">
-              ${revealedSteps < tot ? `Tampilkan Langkah ${revealedSteps + 1} dari ${tot}` : "Semua Langkah Ditampilkan"}
-            </button>
-          ` : ""}
-        </div>
-        ${allowHelpers && (revealedSteps > 0 || checked) ? `
-          <div class="lab-steps">
-            <strong>Langkah Resmi GMetrix:</strong>
+        ${k ? `<ol class="sim-done">${doneList}</ol>` : ""}
+        ${cur === undefined ? `<div class="muted">All ${steps.length} steps completed.</div>` : `
+          <div class="sim-step-head">Step ${k + 1} of ${steps.length}: ${opts ? "choose the next action" : "type the value to enter"}</div>
+          ${opts ? `
+            <div class="choice-list">
+              ${opts.map((o, i) => `
+                <div class="choice-item" data-simval="${esc(o)}" role="button" tabindex="0">
+                  <span class="choice-key">${chr(65 + i)}</span><span>${esc(o)}</span>
+                </div>`).join("")}
+            </div>
+          ` : `
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="text" class="fitb-field" data-simtype="1" placeholder="type value..." autocomplete="off" />
+              <button type="button" class="edx-btn edx-btn-primary edx-btn-sm" data-simok="1">Enter</button>
+            </div>
+          `}
+        `}
+        ${k ? `<button type="button" class="edx-link-btn" data-simundo="1" style="margin-top:8px">Undo last step</button>` : ""}
+        ${allowHelpers ? `
+          <details class="lab-steps">
+            <summary><strong>Lab Mode:</strong> kerjakan di Photoshop asli (checklist, tidak dinilai)</summary>
             ${q.helpIntro ? `<div class="muted" style="margin-top:3px">${esc(q.helpIntro)}</div>` : ""}
-            <ol>${q.helpSteps.slice(0, checked ? tot : revealedSteps).map(s => `<li>${esc(s)}</li>`).join("")}</ol>
-          </div>
+            <ol class="lab-check">${steps.map(s => `<li><label><input type="checkbox" /> ${esc(s)}</label></li>`).join("")}</ol>
+          </details>
         ` : ""}
       `;
     }
@@ -571,8 +648,7 @@
   function renderEdxProblemBlock(q, num) {
     const ans = state.cwAnswers[q.uid];
     const checked = !!state.cwChecked[q.uid];
-    const rev = state.cwRevealed[q.uid] || 0;
-    const mOpts = q.kind === "match" ? getMatchShuffle(q) : [];
+    const mOpts = q.kind === "match" ? getMatchShuffle(q) : q.kind === "sim" ? simOptsFor(state.cwSimOpts, q) : [];
     const wb = q.kind === "fitb" ? getWordBank(q) : [];
 
     let fbHtml = "";
@@ -599,7 +675,7 @@
           <span class="edx-problem-points">Obj ${esc(q.objectiveCode)} · ${q.kind.toUpperCase()}</span>
         </div>
         ${q.objectiveName ? `<div class="muted" style="font-size:0.79rem;margin-bottom:10px">${esc(q.objectiveName)}</div>` : ""}
-        ${renderQuestionBodyHtml(q, ans, checked, true, mOpts, wb, rev)}
+        ${renderQuestionBodyHtml(q, ans, checked, true, mOpts, wb)}
         <div class="problem-actions">
           <div style="display:flex;gap:8px">
             <button type="button" class="edx-btn edx-btn-primary edx-btn-sm" data-check-q="${q.uid}">Submit / Check</button>
@@ -668,20 +744,13 @@
       };
     });
 
-    wrap.querySelectorAll("[data-sim]").forEach(btn => {
-      btn.onclick = () => {
-        const uid = btn.dataset.q;
-        state.cwAnswers[uid] = btn.dataset.sim;
-        refreshOne(uid);
-      };
-    });
-
-    wrap.querySelectorAll("[data-reveal]").forEach(btn => {
-      btn.onclick = () => {
-        const uid = btn.dataset.q, q = Q_BY_UID[uid];
-        state.cwRevealed[uid] = Math.min(q.helpSteps.length, (state.cwRevealed[uid] || 0) + 1);
-        refreshOne(uid);
-      };
+    qs.filter(q => q.kind === "sim").forEach(q => {
+      const el = wrap.querySelector(`[data-prob="${q.uid}"]`);
+      if (el) bindSimEvents(el, q, state.cwAnswers[q.uid], (v) => {
+        state.cwAnswers[q.uid] = v;
+        delete state.cwChecked[q.uid];
+        refreshOne(q.uid);
+      });
     });
 
     wrap.querySelectorAll("[data-check-q]").forEach(btn => {
@@ -713,7 +782,6 @@
         const uid = btn.dataset.resetQ;
         delete state.cwAnswers[uid];
         delete state.cwChecked[uid];
-        delete state.cwRevealed[uid];
         refreshOne(uid);
       };
     });
@@ -975,7 +1043,7 @@
   function startLabDrill() {
     launchCompass({
       title: "Live-in-the-App Photoshop Lab Practice",
-      subtitle: "20 Tugas Praktik Acak · Step-by-Step Reveal Aktif",
+      subtitle: "20 Tugas Step-Quiz Acak · Checklist Lab Mode tersedia",
       mode: "training",
       durationSec: 40 * 60,
       questions: shuffle(QUESTIONS.filter(q => q.kind === "sim")).slice(0, 20),
@@ -1029,8 +1097,8 @@
       // Timer runs off a wall-clock deadline so closing the tab does not stop it (like the real exam).
       deadline: Date.now() + durationSec * 1000,
       questions, index: 0,
-      answers: {}, flagged: {}, checked: {}, revealed: {},
-      matchShuffles, wordBanks,
+      answers: {}, flagged: {}, checked: {},
+      matchShuffles, wordBanks, simOpts: {},
     };
     enterCompass();
   }
@@ -1066,7 +1134,7 @@
     const { uids, ...rest } = saved;
     const questions = uids.map(uid => Q_BY_UID[uid]).filter(Boolean);
     if (!questions.length) return clearExam();
-    state.exam = { ...rest, questions, index: Math.min(rest.index || 0, questions.length - 1) };
+    state.exam = { simOpts: {}, ...rest, questions, index: Math.min(rest.index || 0, questions.length - 1) };
     syncRemaining();
     if (state.exam.remainingSec === 0) {
       enterCompass();
@@ -1116,8 +1184,8 @@
     const q = ex.questions[ex.index];
     const ans = ex.answers[q.uid];
     const checked = ex.mode === "training" && !!ex.checked[q.uid];
-    const rev = ex.revealed[q.uid] || 0;
     const isTraining = ex.mode === "training";
+    const opts = q.kind === "sim" ? simOptsFor(ex.simOpts, q) : (ex.matchShuffles[q.uid] || []);
 
     let trainBlock = "";
     if (isTraining) {
@@ -1150,7 +1218,7 @@
           <h2 style="margin:0 0 6px;font-size:1.08rem">${esc(q.name)}</h2>
           ${q.objectiveName ? `<div class="muted" style="font-size:0.8rem;margin-bottom:14px">${esc(q.objectiveName)}</div>` : ""}
         ` : ""}
-        ${renderQuestionBodyHtml(q, ans, checked, isTraining, ex.matchShuffles[q.uid] || [], ex.wordBanks[q.uid] || [], rev)}
+        ${renderQuestionBodyHtml(q, ans, checked, isTraining, opts, ex.wordBanks[q.uid] || [])}
         ${trainBlock}
       </div>
     `;
@@ -1190,11 +1258,11 @@
         renderCompassQuestion();
       };
     });
-    sheet.querySelectorAll("[data-sim]").forEach(btn => {
-      btn.onclick = () => { ex.answers[q.uid] = btn.dataset.sim; renderCompassQuestion(); };
-    });
-    sheet.querySelectorAll("[data-reveal]").forEach(btn => {
-      btn.onclick = () => { ex.revealed[q.uid] = Math.min(q.helpSteps.length, (ex.revealed[q.uid] || 0) + 1); renderCompassQuestion(); };
+    if (q.kind === "sim") bindSimEvents(sheet, q, ans, (v) => {
+      ex.answers[q.uid] = v;
+      delete ex.checked[q.uid];
+      renderCompassQuestion();
+      sheet.querySelector("[data-simval], [data-simtype]")?.focus();
     });
     const chk = $("cc-check-now");
     if (chk) chk.onclick = () => { ex.checked[q.uid] = true; renderCompassQuestion(); };
@@ -1315,7 +1383,7 @@
       const m = ans || {};
       return [Object.keys(q.blanks).map(k => m[k] || "—").join(" · "), Object.values(q.blanks).join(" · ")];
     }
-    return [ans === "done" ? "Ditandai Selesai" : (ans === "need_review" ? "Perlu Review" : "Belum dikerjakan"), `${q.helpSteps.length} langkah resmi GMetrix`];
+    return [Array.isArray(ans) && ans.length ? ans.join(" → ") : "(Tidak dijawab)", q.helpSteps.join(" → ")];
   }
 
   function renderReport() {
